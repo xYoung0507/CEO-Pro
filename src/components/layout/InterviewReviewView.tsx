@@ -63,7 +63,7 @@ export const InterviewReviewView: React.FC<InterviewReviewViewProps> = ({ review
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
                     <div>
                         <button
-                            onClick={() => setActiveView({ type: 'application', appId: review.company })} // Hack: the appId mapping might not exactly match company, ideally review has appId reference. We will use welcome as fallback or resumes. actually application appId is what we want.
+                            onClick={() => setActiveView({ type: 'application', appId: review.company })} /* Hack: the appId mapping might not exactly match company, ideally review has appId reference. We will use welcome as fallback or resumes. actually application appId is what we want. */
                             style={{ background: 'none', border: 'none', color: 'var(--text-tertiary)', fontSize: '14px', cursor: 'pointer', marginBottom: '8px', display: 'flex', alignItems: 'center' }}
                             onMouseEnter={e => e.currentTarget.style.color = 'var(--text-primary)'}
                             onMouseLeave={e => e.currentTarget.style.color = 'var(--text-tertiary)'}

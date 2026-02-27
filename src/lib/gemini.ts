@@ -102,6 +102,9 @@ export const generateGeneralChat = async (history: any[], newMessage: string, is
 4. 强引导提问收尾：在每次回复的末尾，**必须**以一个引导性的问句结束，将控制权交还给用户。并且最后补充一组推荐选项（供一键回复使用），必须为合法的JSON字符串数组包裹在XML中，格式如：<options>["继续看第二点", "这个策略举个具体例子", "直接看总结"]</options>)`;
     }
 
+    const currentDate = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+    finalMessage += `\n\n(系统时间参考：当前真实时间是 ${currentDate}，请以此为时间基准处理任何有关当下的内容或时间推算。)`;
+
     const formattedHistory: { role: 'user' | 'model', parts: { text: string }[] }[] = [];
 
     for (const msg of history) {
@@ -160,9 +163,13 @@ export const analyzeResumeMatch = async (file: File, targetRole: string, jobDesc
         reader.readAsDataURL(file);
     });
 
+    const currentDate = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
     const prompt = `
 【角色设定】
 你是一个世界顶级的 ATS（Applicant Tracking System，简历追踪系统）解析引擎和资深大厂 HR。你的任务是无情、客观地评估候选人的简历与目标岗位的匹配度。
+
+【系统时间】
+当前真实时间是：${currentDate}。请在评估任何与时间相关的经历时，以此时间作为参考基准，切勿将过去或当前的日期误判为未来时间。
 
 【输入数据】
 - 目标岗位名称：${targetRole}
@@ -231,7 +238,12 @@ export const generateTailoredResume = async (file: File, jobDescription: string,
         reader.readAsDataURL(file);
     });
 
+    const currentDate = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
     const prompt = `你是一位顶级的简历精修专家。请根据以下目标岗位 JD：${jobDescription}，将这份原始简历（见附件）进行重构和润色。
+
+【系统时间】
+当前真实时间是：${currentDate}。如果有简历时间评估，请参考此当前时间。
+
 要求：
 1. 你的优化必须瞄准目标岗位：${targetRole} 进行全方位包装。
 2. 针对之前诊断出的缺失项：${criticalMissing.join(',')}，如果能在原简历中找到蛛丝马迹，请放大这些亮点。
@@ -278,9 +290,13 @@ export const generateInterviewAnalysis = async (company: string, role: string, j
 
     const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
 
+    const currentDate = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
     const prompt = `你是一位资深的科技行业大厂面试官和业务负责人。用户正在为你所在的【${company}】的【${role}】岗位准备面试。
 用户的输入了这份岗位的 JD 详情：
 ${jd}
+
+【系统时间】
+当前真实时间是：${currentDate}。请在评估任何与时间相关的经历或市场环境时，以此时间作为参考基准。
 
 请为用户生成一份结构化、静态的 Markdown 面试准备报告。这份报告将直接展示在屏幕主区供用户随时复习。
 请**务必直接输出合法的 Markdown 格式内容，不要带任何寒暄语句，也不要在最外层加 \`\`\`markdown 标签**。
@@ -374,8 +390,12 @@ export const evaluateInterviewAnswer = async (question: string, userAnswer: stri
 
     const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
 
+    const currentDate = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
     const prompt = `你是一个资深的业务面试官。用户针对问题：“${question}” 给了如下回答：“${userAnswer}”。
     ${context ? `这是用户相关的底层简历背景：${context}` : ''}
+    
+    【系统时间】
+    当前真实时间是：${currentDate}。请在评估回答中涉及的时间点或最新行业动态时，以此作为参考基准。
     
     请执行以下三点深度复盘：
     1. 简要评价这个回答的优点和不足。
